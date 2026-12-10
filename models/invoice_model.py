@@ -15,28 +15,65 @@
 # total	NUMERIC(12,2)	Total de factura
 # estado	VARCHAR(20)	Certificada, anulada, etc.
 
-from sqlalchemy import Column, Integer, String, Date, Numeric, ForeignKey
+# from sqlalchemy import Column, Integer, String, Date, Numeric, ForeignKey
+# from sqlalchemy.orm import relationship, Mapped, mapped_column
+# from db import db
+
+# class InvoiceModel(db.Model):
+#     __tablename__ = 'facturas'
+
+#     id_factura: Mapped[int] = mapped_column(Integer, primary_key=True)   
+#     numero_interno: Mapped[str] = mapped_column(String(30), nullable=False)
+#     serie: Mapped[str] = mapped_column(String(30), nullable=False)
+#     numero_dte: Mapped[str] = mapped_column(String(30), nullable=False)
+#     uuid: Mapped[str] = mapped_column(String(36), nullable=False)
+#     tipo_documento: Mapped[str] = mapped_column(String(30), nullable=False)
+#     fecha_emision: Mapped[Date] = mapped_column(Date, nullable=False)
+#     forma_pago: Mapped[str] = mapped_column(String(50), nullable=False)
+#     plazo_dias: Mapped[int] = mapped_column(Integer, nullable=False)
+#     subtotal: Mapped[float] = mapped_column(Numeric(12, 2), nullable=False)
+#     total: Mapped[float] = mapped_column(Numeric(12, 2), nullable=False)
+#     estado: Mapped[str] = mapped_column(String(20), nullable=False)
+
+#     #Llave foránea para la relación con la tabla de clientes
+#     id_cliente: Mapped[int] = mapped_column(Integer, ForeignKey('clientes.id_cliente'), nullable=False)
+
+#     # Relación con la tabla de clientes
+#     cliente = relationship("CustomerModel", back_populates="facturas")
+
+from datetime import date
+from decimal import Decimal
+from sqlalchemy import Integer, String, Date, Numeric, ForeignKey
 from sqlalchemy.orm import relationship, Mapped, mapped_column
 from db import db
+
 
 class InvoiceModel(db.Model):
     __tablename__ = 'facturas'
 
-    id_factura: Mapped[int] = mapped_column(Integer, primary_key=True)   
+    id_factura: Mapped[int] = mapped_column(Integer, primary_key=True)
     numero_interno: Mapped[str] = mapped_column(String(30), nullable=False)
     serie: Mapped[str] = mapped_column(String(30), nullable=False)
     numero_dte: Mapped[str] = mapped_column(String(30), nullable=False)
-    uuid: Mapped[str] = mapped_column(String(36), nullable=False)
+    uuid: Mapped[str | None] = mapped_column(String(36), nullable=True)
     tipo_documento: Mapped[str] = mapped_column(String(30), nullable=False)
-    fecha_emision: Mapped[Date] = mapped_column(Date, nullable=False)
+    fecha_emision: Mapped[date] = mapped_column(Date, nullable=False)
+    #fecha_certificacion: Mapped[date | None] = mapped_column(Date, nullable=True)
     forma_pago: Mapped[str] = mapped_column(String(50), nullable=False)
-    plazo_dias: Mapped[int] = mapped_column(Integer, nullable=False)
-    subtotal: Mapped[float] = mapped_column(Numeric(12, 2), nullable=False)
-    total: Mapped[float] = mapped_column(Numeric(12, 2), nullable=False)
+    plazo_dias: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    subtotal: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+    total: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     estado: Mapped[str] = mapped_column(String(20), nullable=False)
 
-    #Llave foránea para la relación con la tabla de clientes
-    id_cliente: Mapped[int] = mapped_column(Integer, ForeignKey('clientes.id_cliente'), nullable=False)
+    # Llave foránea hacia clientes
+    id_cliente: Mapped[int] = mapped_column(
+        Integer, ForeignKey('clientes.id_cliente'), nullable=False
+    )
 
-    # Relación con la tabla de clientes
-    cliente = relationship("CustomerModel", back_populates="facturas")
+    # Relaciones
+    cliente: Mapped["CustomerModel"] = relationship(
+        "CustomerModel", back_populates="facturas"
+    )
+    detalles: Mapped[list["InvoiceDetailModel"]] = relationship(
+        "InvoiceDetailModel", back_populates="factura"
+    )
