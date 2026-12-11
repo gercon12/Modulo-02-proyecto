@@ -44,6 +44,7 @@ class InvoiceDetailModel(db.Model):
     cantidad: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     valor_unitario: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     total_linea: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+    imagen: Mapped[str | None] = mapped_column(String(250), nullable=True)
 
     # Llave foránea hacia facturas
     id_factura: Mapped[int] = mapped_column(

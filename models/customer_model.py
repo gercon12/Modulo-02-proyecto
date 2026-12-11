@@ -43,3 +43,13 @@ class CustomerModel(db.Model):
     facturas: Mapped[list["InvoiceModel"]] = relationship(
         "InvoiceModel", back_populates="cliente"
     )
+
+    def to_json(self):
+        return {
+            "id_cliente": self.id_cliente,
+            "nombre": self.nombre,
+            "nit": self.nit,
+            "direccion": self.direccion,
+            "correo": self.correo,
+            "telefono": self.telefono
+        }
