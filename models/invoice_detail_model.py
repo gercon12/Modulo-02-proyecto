@@ -55,3 +55,15 @@ class InvoiceDetailModel(db.Model):
     factura: Mapped["InvoiceModel"] = relationship(
         "InvoiceModel", back_populates="detalles"
     )
+
+    def to_json(self):
+        return {
+            "id_detalle": self.id_detalle,
+            "codigo": self.codigo,
+            "descripcion": self.descripcion,
+            "cantidad": float(self.cantidad),
+            "valor_unitario": float(self.valor_unitario),
+            "total_linea": float(self.total_linea),
+            "imagen": self.imagen,
+            "id_factura": self.id_factura
+        }

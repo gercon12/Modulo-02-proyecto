@@ -15,31 +15,6 @@
 # total	NUMERIC(12,2)	Total de factura
 # estado	VARCHAR(20)	Certificada, anulada, etc.
 
-# from sqlalchemy import Column, Integer, String, Date, Numeric, ForeignKey
-# from sqlalchemy.orm import relationship, Mapped, mapped_column
-# from db import db
-
-# class InvoiceModel(db.Model):
-#     __tablename__ = 'facturas'
-
-#     id_factura: Mapped[int] = mapped_column(Integer, primary_key=True)   
-#     numero_interno: Mapped[str] = mapped_column(String(30), nullable=False)
-#     serie: Mapped[str] = mapped_column(String(30), nullable=False)
-#     numero_dte: Mapped[str] = mapped_column(String(30), nullable=False)
-#     uuid: Mapped[str] = mapped_column(String(36), nullable=False)
-#     tipo_documento: Mapped[str] = mapped_column(String(30), nullable=False)
-#     fecha_emision: Mapped[Date] = mapped_column(Date, nullable=False)
-#     forma_pago: Mapped[str] = mapped_column(String(50), nullable=False)
-#     plazo_dias: Mapped[int] = mapped_column(Integer, nullable=False)
-#     subtotal: Mapped[float] = mapped_column(Numeric(12, 2), nullable=False)
-#     total: Mapped[float] = mapped_column(Numeric(12, 2), nullable=False)
-#     estado: Mapped[str] = mapped_column(String(20), nullable=False)
-
-#     #Llave foránea para la relación con la tabla de clientes
-#     id_cliente: Mapped[int] = mapped_column(Integer, ForeignKey('clientes.id_cliente'), nullable=False)
-
-#     # Relación con la tabla de clientes
-#     cliente = relationship("CustomerModel", back_populates="facturas")
 
 from datetime import date
 from decimal import Decimal
@@ -77,3 +52,21 @@ class InvoiceModel(db.Model):
     detalles: Mapped[list["InvoiceDetailModel"]] = relationship(
         "InvoiceDetailModel", back_populates="factura"
     )
+
+    def to_json(self):
+        return {
+            "id_factura": self.id_factura,
+            "numero_interno": self.numero_interno,
+            "serie": self.serie,
+            "numero_dte": self.numero_dte,
+            "uuid": self.uuid,
+            "tipo_documento": self.tipo_documento,
+            "fecha_emision": self.fecha_emision.isoformat(),
+            #"fecha_certificacion": self.fecha_certificacion.isoformat() if self.fecha_certificacion else None,
+            "forma_pago": self.forma_pago,
+            "plazo_dias": self.plazo_dias,
+            "subtotal": float(self.subtotal),
+            "total": float(self.total),
+            "estado": self.estado,
+            "id_cliente": self.id_cliente
+        }
