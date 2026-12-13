@@ -6,16 +6,39 @@ from models import CustomerModel
 from pydantic import ValidationError
 
 class CustomerResource(Resource):
-    # GET /customers
-    def get(self):
+    # # GET /customers
+    # def get(self):
+    #     try:
+    #         customers = CustomerModel.query.all()
+    #         result = []
+    #         for customer in customers:
+    #             result.append(customer.to_json())
+    #         return result, 200
+    #     except Exception:
+    #         return {"message": "Error retrieving customers"}, 500
+        
+    # # GET /customers/<customer_id>
+    # def get(self, id_cliente):
+    #     try:
+    #         customer = CustomerModel.query.get(id_cliente)
+    #         if not customer:
+    #             return {"message": "Customer not found"}, 404
+    #         return customer.to_json(), 200
+    #     except Exception:
+    #         return {"message": "Error retrieving customer"}, 500
+
+    def get(self, id_cliente=None):
         try:
-            customers = CustomerModel.query.all()
-            result = []
-            for customer in customers:
-                result.append(customer.to_json())
-            return result, 200
+            if id_cliente is None:
+                customers = CustomerModel.query.all()
+                return [customer.to_json() for customer in customers], 200
+
+            customer = db.session.get(CustomerModel, id_cliente)
+            if not customer:
+                return {"message": "Customer not found"}, 404
+            return customer.to_json(), 200
         except Exception:
-            return {"message": "Error retrieving customers"}, 500
+            return {"message": "Error retrieving customer"}, 500
     
     # POST /customers
     def post(self):
